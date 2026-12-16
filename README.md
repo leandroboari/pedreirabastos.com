@@ -62,4 +62,25 @@ O formulário em `index.php` envia um `POST` para `contact.php` com `name`, `pho
 
 ## Deploy
 
-Envie os arquivos para o servidor, rode `composer install --no-dev` e crie o `config.inc.php` (a partir do `config.example.inc.php`) com as credenciais de produção. Não versione `config.inc.php` nem `vendor/`.
+O deploy é feito por SSH com o script `deploy.sh`, que usa `rsync`.
+
+1. Configure o acesso ao servidor (uma vez):
+
+   ```bash
+   cp .deploy.env.example .deploy.env
+   ```
+
+   Preencha `DEPLOY_HOST`, `DEPLOY_PATH`, `DEPLOY_PORT` e `REMOTE_COMPOSER` (`yes` se o servidor tem Composer; `no` para enviar o `vendor/` local). O `.deploy.env` não é versionado.
+
+2. Crie o `config.inc.php` no servidor (uma vez), a partir do `config.example.inc.php`, com as credenciais de produção. O script nunca envia nem apaga esse arquivo.
+
+3. Faça o deploy:
+
+   ```bash
+   ./deploy.sh --dry-run   # simula e mostra o que seria enviado
+   ./deploy.sh             # envia de fato
+   ```
+
+O script envia a árvore de trabalho atual (avisa se houver alterações não commitadas), remove do servidor arquivos que não existem mais localmente e, se `REMOTE_COMPOSER=yes`, roda `composer install --no-dev` no servidor. Não são enviados: `.git/`, `.deploy.env`, `config.inc.php`, `deploy.sh` e `README.md`.
+
+> Recomenda-se usar autenticação por chave SSH (`ssh-copy-id usuario@servidor`) para não digitar a senha a cada deploy.
