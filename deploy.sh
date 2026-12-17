@@ -48,6 +48,7 @@ EXCLUDES=(
 	--exclude "README.md"
 	--exclude "config.inc.php"
 	--exclude ".claude/"
+	--exclude "tools/"
 	--exclude ".vscode/"
 	--exclude ".idea/"
 	# Mantém no servidor o robots.txt gerado pelo painel (só é substituído se existir um local)
